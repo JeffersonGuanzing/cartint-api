@@ -1,8 +1,9 @@
-﻿
-using cartint_api.Models.Classes.Responses.Core;
+﻿using cartint_api.Models.Classes.Responses.Core;
+using cartint_api.Services.Auxillary.Builders;
+using FluentValidation.Results;
 using System.Net;
 
-namespace cartint_api.Services.Auxillary.Builders;
+namespace cartint_api.Services.Builders;
 
 public class ResponseBuilder<T> : BaseResponseBuilder<ResponseBuilder<T>>
 {
@@ -74,9 +75,56 @@ public class ResponseBuilder<T> : BaseResponseBuilder<ResponseBuilder<T>>
         return response;
     }
 
+    // ---- Error / Success Shorthands ----
+
+    public Response<T> BuildSuccessResponse(HttpStatusCode statusCode, string label, string message, T data)
+        => BuildResponse(statusCode, label, message, true, true, data);
+
+    public Response<T> BuildErrorResponse(HttpStatusCode statusCode, string label, string message, T? data = default)
+        => BuildResponse(statusCode, label, message, false, false, data);
+
+    public Response<T> BuildErrorResponse(
+        HttpStatusCode statusCode,
+        string label,
+        string message,
+        string trace,
+        string level,
+        T? data = default)
+    {
+        return this
+            .WithCode((int)statusCode)
+            .WithLabel(label)
+            .WithMessage($"An error occurred while processing the request: {message}")
+            .AddTrace(trace)
+            .WithReturnData(false)
+            .WithRootTrace(true)
+            .WithSuccess(false)
+            .WithLevel(level)
+            .WithData(data)
+            .Build();
+    }
+
+    private Response<T> BuildResponse(HttpStatusCode statusCode, string label, string message, bool returnData, bool success, T? data)
+    {
+        return this
+            .WithCode((int)statusCode)
+            .WithLabel(label)
+            .WithMessage(message)
+            .WithReturnData(returnData)
+            .WithSuccess(success)
+            .WithData(data)
+            .Build();
+    }
+
+    // ---- Validation ----
+
+    public Response<T> HandleValidationError(ValidationResult result)
+        => HandleValidationError(result.Errors.Select(e => e.ErrorMessage).ToList());
+
     public Response<T> HandleValidationError(List<string> errors)
     {
-        return WithCode(Convert.ToInt32(HttpStatusCode.BadRequest))
+        return this
+            .WithCode((int)HttpStatusCode.BadRequest)
             .WithLabel("Validation Error")
             .WithMessage("One or more validation errors occurred.")
             .AddTraces(errors)
@@ -88,49 +136,30 @@ public class ResponseBuilder<T> : BaseResponseBuilder<ResponseBuilder<T>>
             .Build();
     }
 
-    public Response<T> HandleResponseException(ResponseException<T> responseException)
+    // ---- Exceptions ----
+
+    public Response<T> HandleResponseException(ResponseException<T> ex)
     {
-        var responseData = responseException.ResponseData;
-        return WithCode(Convert.ToInt32(HttpStatusCode.InternalServerError))
+        var response = ex.ResponseData;
+        return this
+            .WithCode((int)HttpStatusCode.InternalServerError)
             .WithLabel("Internal Server Error - Propagation")
             .WithMessage("An error occurred while processing the request.")
-            .AddTraces(responseData.traces ?? new List<string>())
+            .AddTraces(response.traces ?? [])
             .WithRootTrace(false)
             .WithReturnData(false)
             .WithSuccess(false)
-            .WithLevel(responseData.level)
+            .WithLevel(response.level)
             .WithData(default)
             .Build();
     }
 
-    public Response<T> ThrowHandleResponseException(ResponseException<T>? responseException, String? addedTrace = null)
-    {
-        var responseData = responseException?.ResponseData;
-
-        var throwResponse = new Response<T>()
-        {
-            data = default,
-            level = responseData.level,
-            code = responseData.code,
-            label = responseData.label,
-            message = responseData.message,
-            _success = false,
-            _returnData = false,
-            _rootTrace = false,
-            traces = responseData.traces
-        };
-
-        if (addedTrace is not null) throwResponse.traces.Add(addedTrace);
-
-        throw new ResponseException<T>("An error occurred while processing the request.", throwResponse);
-    }
-
-
     public Response<T> HandleGeneralException(Exception e)
     {
-        return WithCode(Convert.ToInt32(HttpStatusCode.InternalServerError))
+        return this
+            .WithCode((int)HttpStatusCode.InternalServerError)
             .WithLabel("Internal Server Error")
-            .WithMessage("An error occurred while processing the request. Error: " + e.Message)
+            .WithMessage($"An error occurred while processing the request. Error: {e.Message}")
             .WithRootTrace(true)
             .WithReturnData(false)
             .WithSuccess(false)
@@ -138,4 +167,5 @@ public class ResponseBuilder<T> : BaseResponseBuilder<ResponseBuilder<T>>
             .WithData(default)
             .Build();
     }
+
 }

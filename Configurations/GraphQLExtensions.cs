@@ -1,4 +1,6 @@
-﻿using HotChocolate.Data.Filters;
+﻿using cartint_api.Modules.GraphQL.Mutations;
+using cartint_api.Modules.GraphQL.Queries;
+using HotChocolate.Data.Filters;
 using HotChocolate.Types.NodaTime;
 using NodaTime;
 
@@ -31,23 +33,22 @@ public static class GraphQLExtensions
             })
             .AddType(new UuidType('D'))
             .AddType<InstantType>()
-            //.AddType<LocalDateType>()
-            //.AddType<LocalTimeType>()
+            .AddType<DateTimeZoneType>()
+            .AddType<HotChocolate.Types.NodaTime.LocalDateType>()
+            .AddType<HotChocolate.Types.NodaTime.LocalTimeType>()
             .AddType<UploadType>()
-            //.AddMutationType<Mutation>()
+            .AddQueryType<Query>()
+            .AddMutationType<Mutation>()
             .AddSorting()
             .AddFiltering()
             .AddProjections()
-            //.AddAuthorization()
+            .AddAuthorization()
             .AddInMemorySubscriptions()
             .AddConvention<IFilterConvention>(new FilterConventionExtension(configure =>
             {
-                //configure.BindRuntimeType<Instant, ComparableOperationFilterInputType<Instant>>();
-                //configure.BindRuntimeType<Instant?, ComparableOperationFilterInputType<Instant?>>();
-                //configure.BindRuntimeType<LocalDate, ComparableOperationFilterInputType<LocalDate>>();
-                //configure.BindRuntimeType<LocalDate?, ComparableOperationFilterInputType<LocalDate?>>();
-                //configure.BindRuntimeType<LocalTime, ComparableOperationFilterInputType<LocalTime>>();
-                //configure.BindRuntimeType<LocalTime?, ComparableOperationFilterInputType<LocalTime?>>();
+                configure.BindRuntimeType<Instant, ComparableOperationFilterInputType<Instant>>();
+                configure.BindRuntimeType<Instant?, ComparableOperationFilterInputType<Instant?>>();
+                configure.BindRuntimeType<DateTimeZone, ComparableOperationFilterInputType<DateTimeZone>>();
             }));
 
         return services;

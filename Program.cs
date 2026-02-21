@@ -34,7 +34,9 @@ builder.Services
     .AddJwtAuthentication(keyCloakRealmUrl)
     .AddCustomCors()
     .AddResponseCompressionServices()
-    .AddGraphQLServices();
+    .AddGraphQLServices()
+    .AddMemoryCache();
+
 
 var app = builder.Build();
 

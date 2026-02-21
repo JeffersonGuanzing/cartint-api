@@ -10,6 +10,8 @@ using System.Reflection;
 using Keycloak.Net;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
+using cartint_api.Services.Builders;
+using cartint_api.Models.Interfaces.Core.Repositories;
 
 namespace cartint_api.Configurations;
 
@@ -88,6 +90,24 @@ public static class ServiceExtensions
             {
                 services.AddScoped(interfaceType, implementationType);
             }
+        }
+
+        // Manually register repositories that inherit from BaseRepository but don't explicitly implement IRepository interface
+        var baseRepositoryType = typeof(BaseRepository<>);
+        var baseRepositoryImplementations = assembly.GetTypes()
+            .Where(t => t.IsClass &&
+                       !t.IsAbstract &&
+                       t.BaseType != null &&
+                       t.BaseType.IsGenericType &&
+                       t.BaseType.GetGenericTypeDefinition() == baseRepositoryType)
+            .ToList();
+
+        foreach (var implementationType in baseRepositoryImplementations)
+        {
+            var baseType = implementationType.BaseType;
+            var entityType = baseType.GetGenericArguments()[0];
+            var repositoryInterfaceType = typeof(IRepository<>).MakeGenericType(entityType);
+            services.AddScoped(repositoryInterfaceType, implementationType);
         }
 
         return services;

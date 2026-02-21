@@ -1,4 +1,6 @@
-﻿using cartint_api.Models.Interfaces.Core.Services;
+﻿using cartint_api.Models.Entities;
+using cartint_api.Models.Interfaces.Core.Repositories;
+using cartint_api.Models.Interfaces.Core.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using System.Data;
@@ -7,14 +9,14 @@ namespace cartint_api.Models.Classes.Helpers.Transaction;
 
 public class UnitOfWork<TContext> : IUnitOfWork where TContext : DbContext
 {
-    private readonly TContext _dbContext;
+    private readonly CarTintContext _context;
     private IDbContextTransaction _transaction;
     private readonly IServiceProvider _serviceProvider;
     private bool _disposed;
 
-    public UnitOfWork(TContext dbContext, IServiceProvider serviceProvider)
+    public UnitOfWork(CarTintContext dbContext, IServiceProvider serviceProvider)
     {
-        _dbContext = dbContext;
+        _context = dbContext;
         _serviceProvider = serviceProvider;
     }
 
@@ -22,22 +24,22 @@ public class UnitOfWork<TContext> : IUnitOfWork where TContext : DbContext
     {
         if (_disposed) throw new ObjectDisposedException(nameof(UnitOfWork<TContext>));
 
-        if (_transaction == null) _transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+        if (_transaction == null) _transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
     }
 
     public async Task BeginReadOnlyTransactionAsync(CancellationToken cancellationToken = default)
     {
         if (_transaction == null)
-            _transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Snapshot, cancellationToken);
+            _transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Snapshot, cancellationToken);
     }
 
     public async Task CommitAsync(CancellationToken cancellationToken = default)
     {
-        if (_disposed) throw new ObjectDisposedException(nameof(UnitOfWork<TContext>));
+        if (_disposed) throw new ObjectDisposedException(nameof(UnitOfWork<CarTintContext>));
 
         try
         {
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
 
             if (_transaction != null) await _transaction.CommitAsync(cancellationToken);
         }
@@ -58,7 +60,7 @@ public class UnitOfWork<TContext> : IUnitOfWork where TContext : DbContext
 
     public async Task RollbackAsync(CancellationToken cancellationToken = default)
     {
-        if (_disposed) throw new ObjectDisposedException(nameof(UnitOfWork<TContext>));
+        if (_disposed) throw new ObjectDisposedException(nameof(UnitOfWork<CarTintContext>));
 
         try
         {
@@ -81,7 +83,7 @@ public class UnitOfWork<TContext> : IUnitOfWork where TContext : DbContext
 
     public T GetService<T>() where T : class
     {
-        if (_disposed) throw new ObjectDisposedException(nameof(UnitOfWork<TContext>));
+        if (_disposed) throw new ObjectDisposedException(nameof(UnitOfWork<CarTintContext>));
         return _serviceProvider.GetRequiredService<T>();
     }
 
@@ -95,7 +97,7 @@ public class UnitOfWork<TContext> : IUnitOfWork where TContext : DbContext
             _transaction = null;
         }
 
-        if (_dbContext != null) await _dbContext.DisposeAsync();
+        if (_context != null) await _context.DisposeAsync();
 
         _disposed = true;
     }
@@ -105,9 +107,17 @@ public class UnitOfWork<TContext> : IUnitOfWork where TContext : DbContext
         if (_disposed) return;
 
         _transaction?.Dispose();
-        _dbContext?.Dispose();
+        _context?.Dispose();
         _disposed = true;
 
         GC.SuppressFinalize(this);
+    }
+
+    public IRepository<T> Repository<T>() where T : class =>
+        _serviceProvider.GetRequiredService<IRepository<T>>();
+
+    public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        await _context.SaveChangesAsync(cancellationToken);
     }
 }

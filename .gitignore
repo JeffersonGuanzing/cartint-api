@@ -401,3 +401,4 @@ FodyWeavers.xsd
 .idea/
 *.iml
 out/
+generate-module.ps1

@@ -96,24 +96,25 @@ public abstract class BaseRepository<T> : IRepository<T> where T : class
 
         return entityList;
     }
-
-    public async Task<T> DeleteAsync(Guid entityId, CancellationToken cancellationToken = default)
+    public void Delete(T entity)
     {
-        var query = await GetByIdAsync(entityId, cancellationToken);
-        var entity = await query.FirstOrDefaultAsync(cancellationToken);
         if (entity == null)
-            throw new Exception($"Entity of type {typeof(T).Name} with ID {entityId} not found.");
+            throw new ArgumentNullException(nameof(entity));
 
-        var propertyDeleted = entity.GetType().GetProperty("_deleted");
-        var propertyActive = entity.GetType().GetProperty("_active");
-        if (propertyDeleted == null || propertyDeleted.PropertyType != typeof(bool) ||
-            propertyActive == null || propertyActive.PropertyType != typeof(bool)) return entity;
+        var entityType = typeof(T);
+        var propertyDeleted = entityType.GetProperty("_deleted");
+        var propertyActive = entityType.GetProperty("_active");
 
-        propertyDeleted.SetValue(entity, true);
-        propertyActive.SetValue(entity, false);
-        _dbSet.Update(entity);
+        propertyDeleted?.SetValue(entity, true);
+        propertyActive?.SetValue(entity, false);
 
-        return entity;
+        var entry = _dbSet.Entry(entity);
+
+        if (entry.State == EntityState.Detached)
+        {
+            _dbSet.Attach(entity);
+        }
+        entry.State = EntityState.Modified;
     }
 
     public async Task<IQueryable<T>> QueryAsync(IEnumerable<Expression<Func<T, object>>>? includes = null,
@@ -122,5 +123,9 @@ public abstract class BaseRepository<T> : IRepository<T> where T : class
         var query = _dbSet.AsQueryable();
         if (includes != null) query = includes.Aggregate(query, (current, include) => current.Include(include));
         return await Task.FromResult(query);
+    }
+    public IQueryable<T> GetQueryable(CancellationToken cancellationToken = default)
+    {
+        return _dbSet.AsQueryable();
     }
 }

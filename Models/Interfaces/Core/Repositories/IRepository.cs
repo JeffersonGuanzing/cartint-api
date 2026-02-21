@@ -10,8 +10,8 @@ public interface IRepository<T>
     Task<IEnumerable<T>> AddMultipleAsync(IEnumerable<T> entities, CancellationToken cancellationToken = default);
     Task<T> UpdateAsync(T entity, CancellationToken cancellationToken = default);
     Task<IEnumerable<T>> UpdateMultipleAsync(IEnumerable<T> entities, CancellationToken cancellationToken = default);
-    Task<T> DeleteAsync(Guid entityId, CancellationToken cancellationToken = default);
-
+    void Delete(T entity);
     Task<IQueryable<T>> QueryAsync(IEnumerable<Expression<Func<T, object>>>? includes = null,
         CancellationToken cancellationToken = default);
+    IQueryable<T> GetQueryable(CancellationToken cancellationToken = default);
 }
