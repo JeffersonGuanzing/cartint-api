@@ -23,7 +23,9 @@ public static class ConfigurationExtensions
         }
         else
         {
-            var keyVaultUri = tempConfig.GetValue<string>("secrets_uri");
+            var keyVaultUri = tempConfig.GetValue<string>("KeyVault:Uri") 
+                              ?? tempConfig.GetValue<string>("secrets_uri");
+            
             if (!string.IsNullOrEmpty(keyVaultUri))
             {
                 builder.AddAzureKeyVault(
@@ -33,7 +35,7 @@ public static class ConfigurationExtensions
             }
             else
             {
-                throw new InvalidOperationException("Key Vault URI is not configured");
+                throw new InvalidOperationException("Key Vault URI is not configured. Please set 'KeyVault:Uri' in appsettings or 'secrets_uri' in environment variables.");
             }
         }
 

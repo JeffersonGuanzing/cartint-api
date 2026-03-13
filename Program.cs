@@ -9,7 +9,7 @@ builder.Configuration
     .AddSecrets(builder.Environment, builder.Configuration);
 
 // Retrieved secrets from configuration
-var fromAddress = builder.Configuration["Email-FromName"];
+var fromAddress = builder.Configuration["Email-FromAddress"];
 var fromName = builder.Configuration["Email-FromName"];
 var smtpPassword = builder.Configuration["Email-SmtpPassword"];
 var smtpHost = builder.Configuration["Email-SmtpHost"];
