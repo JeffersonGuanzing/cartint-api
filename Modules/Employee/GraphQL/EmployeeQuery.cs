@@ -1,8 +1,7 @@
 using cartint_api.Models.Entities;
 using cartint_api.Modules.Employee.Features;
-using HotChocolate.Types;
 
-namespace cartint_api.Modules.Employee.GraphQL;
+namespace cartint_api.Modules.GraphQL.Queries;
 
 public partial class Query
 {

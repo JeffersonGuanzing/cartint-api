@@ -5,7 +5,7 @@ using cartint_api.Modules.Employee.Features;
 using cartint_api.Services.Builders;
 using HotChocolate.Types;
 
-namespace cartint_api.Modules.Employee.GraphQL
+namespace cartint_api.Modules.GraphQL.Mutations
 {
     public partial class Mutation
     {
