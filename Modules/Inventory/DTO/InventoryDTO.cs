@@ -12,7 +12,6 @@ namespace cartint_api.Modules.Inventory.DTO
         decimal? reorder_level, 
         decimal? unit_cost, 
         string? supplier,
-        LocalDate? last_restocked,
-        Instant? created_at
+        LocalDate? last_restocked
     );
 }

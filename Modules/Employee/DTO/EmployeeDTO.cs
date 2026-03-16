@@ -11,8 +11,6 @@ namespace cartint_api.Modules.Employee.DTO
         Guid? role_id,
         LocalDate? hire_date,
         bool? is_active, 
-        decimal? hourly_rate, 
-        Instant? created_at,
-        Instant? updated_at
+        decimal? hourly_rate
     );
 }

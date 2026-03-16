@@ -9,7 +9,6 @@ namespace cartint_api.Modules.EmployeeSchedules.DTO
         LocalTime? start_time,
         LocalTime? end_time,
         bool? is_available,
-        string? notes,
-        Instant? created_at
+        string? notes
     );
 }

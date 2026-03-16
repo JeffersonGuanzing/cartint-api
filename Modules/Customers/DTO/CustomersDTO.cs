@@ -10,7 +10,6 @@ namespace cartint_api.Modules.Customers.DTO
         string? phone,
         string? address,
         string? city,
-        string? postal_code,
-        Instant? created_at
+        string? postal_code
     );
 }

@@ -9,7 +9,6 @@ namespace cartint_api.Modules.BookingServices.DTO
         Guid? vehicle_type_id,
         int? quantity,
         decimal? unit_price,
-        decimal? subtotal,
-        Instant? created_at
+        decimal? subtotal
     );
 }
