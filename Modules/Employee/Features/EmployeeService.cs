@@ -3,12 +3,10 @@ using cartint_api.Models.Classes.Responses.Core;
 using cartint_api.Models.Entities;
 using cartint_api.Models.Interfaces.Core.Services;
 using cartint_api.Modules.Employee.DTO;
-using cartint_api.Services.Auxillary.Builders;
 using cartint_api.Services.Builders;
 using cartint_api.Services.Intermediary.Keycloack;
-using HotChocolate.Types;
+using cartint_api.Services.Intermediary.KeyCloak;
 using Microsoft.EntityFrameworkCore;
-using System.Linq.Expressions;
 using System.Net;
 
 namespace cartint_api.Modules.Employee.Features
@@ -19,15 +17,30 @@ namespace cartint_api.Modules.Employee.Features
         IClockService _clockService,
         IMapper _mapper,
         KeycloakTokenReader _keycloakTokenReader,
-        IHttpContextAccessor _accessor
+        IHttpContextAccessor _accessor,
+        KeyCloakFactoryService _keycloakFactoryService
         ) : BaseService<employees>(_unitOfWork, _responseBuilder, _clockService, _mapper, _keycloakTokenReader, _accessor)
     {
+        private readonly KeyCloakFactoryService _keyCloakFactoryService = _keycloakFactoryService;
         public async Task<Response<employees>> CreateAsync(EmployeeDTO input, CancellationToken cancellationToken = default)
         {
             try
             {
                 var data = _mapper.Map<employees>(input);
                 data.created_at = _clockService.Now;
+
+                var userId = await _keyCloakFactoryService.CreateUserAsync(
+                        input.email!,
+                        input.first_name!,
+                        input.last_name!,
+                        input.email!,
+                        true,
+                        null,
+                        null
+                    );
+
+                data.guid = Guid.Parse(userId); 
+
                 await _repository.AddAsync(data, cancellationToken);
                 await _unitOfWork.CommitAsync(cancellationToken);
                 return _responseBuilder.BuildSuccessResponse(HttpStatusCode.Created, "Employee Created.", "Employee has been successfully created.", data);

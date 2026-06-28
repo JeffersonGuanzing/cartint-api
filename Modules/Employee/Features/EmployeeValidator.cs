@@ -50,10 +50,6 @@ namespace cartint_api.Modules.Employee.Features
                 .NotNull()
                 .WithMessage("Employee Role ID is required.");
 
-            RuleFor(x => x.is_active)
-                .NotNull()
-                .WithMessage("Employee Is Active property is required.");
-
             RuleFor(x => x.hourly_rate)
                .NotNull()
                .WithMessage("Employee Hourly Rate property is required.");
@@ -68,6 +64,15 @@ namespace cartint_api.Modules.Employee.Features
                             .AnyAsync(x => x.guid == value, cancellationToken);
                     })
                     .WithMessage("Employee with this GUID already exists.");
+
+                RuleFor(x => x.email)
+                   .MustAsync(async (entity, value, cancellationToken) =>
+                   {
+                       return !await _unitOfWork.Repository<employees>()
+                           .GetQueryable(cancellationToken)
+                           .AnyAsync(x => x.email == value, cancellationToken);
+                   })
+                   .WithMessage("Employee with this email already exists.");
             });
 
             RuleSet("Update", () =>
