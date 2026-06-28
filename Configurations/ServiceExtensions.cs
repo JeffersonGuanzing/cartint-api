@@ -12,13 +12,15 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using cartint_api.Services.Builders;
 using cartint_api.Models.Interfaces.Core.Repositories;
+using Flurl.Http;
+using System.Text.Json;
 
 namespace cartint_api.Configurations;
 
 public static class ServiceExtensions
 {
     public static IServiceCollection AddInfrastructureServices(this IServiceCollection services,
-       IConfiguration configuration)
+     IConfiguration configuration)
     {
         return services
             .AddSingleton<KeycloakTokenReader>()
@@ -26,10 +28,34 @@ public static class ServiceExtensions
             .AddSingleton(sp =>
             {
                 var config = sp.GetRequiredService<IConfiguration>();
-                return new KeycloakClient(
-                    config["KeyCloak-BaseUrl"],
-                    config["KeyCloak-ClientSecret"]
-                );
+
+                var baseUrl = config["KeyCloak-BaseUrl"];
+                var realm = config["KeyCloak-Realm"];
+                var clientId = config["KeyCloak-ClientId"];
+                var clientSecret = config["KeyCloak-ClientSecret"];
+
+                var authBaseUrl = $"{baseUrl}/auth";
+
+                Func<string> getToken = () =>
+                {
+                    var tokenUrl = $"{baseUrl}/auth/realms/{realm}/protocol/openid-connect/token";
+                    // ↑ keep /auth here for the token URL only
+
+                    var token = tokenUrl
+                        .PostUrlEncodedAsync(new Dictionary<string, string>
+                        {
+                            ["grant_type"] = "client_credentials",
+                            ["client_id"] = clientId,
+                            ["client_secret"] = clientSecret
+                        })
+                        .ReceiveJson<dynamic>()
+                        .GetAwaiter()
+                        .GetResult();
+
+                    return (string)token.access_token;
+                };
+
+                return new KeycloakClient(baseUrl, getToken); // ← no /auth here
             })
             .AddTransient<IClaimsTransformation, ClaimsTransformer>()
             .AddTransient<EmailService>()

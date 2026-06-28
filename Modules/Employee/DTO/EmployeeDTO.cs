@@ -10,7 +10,6 @@ namespace cartint_api.Modules.Employee.DTO
         string? phone,
         Guid? role_id,
         LocalDate? hire_date,
-        bool? is_active, 
         decimal? hourly_rate
     );
 }
