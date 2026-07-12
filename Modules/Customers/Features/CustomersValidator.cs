@@ -42,23 +42,23 @@ namespace cartint_api.Modules.Customers.Features
                 .MaximumLength(255)
                 .WithMessage("Customers Phone must not exceed 255 characters.");
 
-            RuleFor(x => x.address)
-               .NotEmpty()
-               .WithMessage("Customers Address property is required.")
-               .MaximumLength(255)
-               .WithMessage("Customers Address must not exceed 255 characters.");
+            //RuleFor(x => x.address)
+            //   .NotEmpty()
+            //   .WithMessage("Customers Address property is required.")
+            //   .MaximumLength(255)
+            //   .WithMessage("Customers Address must not exceed 255 characters.");
 
-            RuleFor(x => x.city)
-              .NotEmpty()
-              .WithMessage("Customers City property is required.")
-              .MaximumLength(255)
-              .WithMessage("Customers City must not exceed 255 characters.");
+            //RuleFor(x => x.city)
+            //  .NotEmpty()
+            //  .WithMessage("Customers City property is required.")
+            //  .MaximumLength(255)
+            //  .WithMessage("Customers City must not exceed 255 characters.");
 
-            RuleFor(x => x.postal_code)
-              .NotEmpty()
-              .WithMessage("Customers Postal Code is required.")
-              .MaximumLength(255)
-              .WithMessage("Customers Postal Code must not exceed 255 characters.");
+            //RuleFor(x => x.postal_code)
+            //  .NotEmpty()
+            //  .WithMessage("Customers Postal Code is required.")
+            //  .MaximumLength(255)
+            //  .WithMessage("Customers Postal Code must not exceed 255 characters.");
 
             RuleSet("Create", () =>
             {

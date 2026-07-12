@@ -3,12 +3,9 @@ using cartint_api.Models.Classes.Responses.Core;
 using cartint_api.Models.Entities;
 using cartint_api.Models.Interfaces.Core.Services;
 using cartint_api.Modules.Booking.DTO;
-using cartint_api.Services.Auxillary.Builders;
 using cartint_api.Services.Builders;
 using cartint_api.Services.Intermediary.Keycloack;
-using HotChocolate.Types;
 using Microsoft.EntityFrameworkCore;
-using System.Linq.Expressions;
 using System.Net;
 
 namespace cartint_api.Modules.Booking.Features

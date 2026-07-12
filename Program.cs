@@ -39,7 +39,6 @@ builder.Services
 
 
 var app = builder.Build();
-
 app.ConfigureMiddleware();
 
 
