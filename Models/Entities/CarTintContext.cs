@@ -112,6 +112,10 @@ public partial class CarTintContext : DbContext
             entity.HasOne(d => d.status).WithMany(p => p.bookings)
                 .HasForeignKey(d => d.status_id)
                 .HasConstraintName("FK__bookings__status__3493CFA7");
+
+            entity.HasOne(d => d.vehicle).WithMany(p => p.bookings)
+                .HasForeignKey(d => d.vehicle_id)
+                .HasConstraintName("FK__bookings__vehicl__1A9EF37A");
         });
 
         modelBuilder.Entity<customers>(entity =>

@@ -38,6 +38,8 @@ public partial class bookings
 
     public Instant? updated_at { get; set; }
 
+    public Guid? vehicle_id { get; set; }
+
     public virtual ICollection<booking_services> booking_services { get; set; } = new List<booking_services>();
 
     public virtual customers? customer { get; set; }
@@ -53,4 +55,6 @@ public partial class bookings
     public virtual ICollection<reviews> reviews { get; set; } = new List<reviews>();
 
     public virtual status? status { get; set; }
+
+    public virtual vehicles? vehicle { get; set; }
 }

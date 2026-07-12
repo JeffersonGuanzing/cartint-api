@@ -26,6 +26,8 @@ public partial class vehicles
 
     public Instant? updated_at { get; set; }
 
+    public virtual ICollection<bookings>? bookings { get; set; } = new List<bookings>();
+
     public virtual customers? customer { get; set; }
 
     public virtual vehicle_types? vehicle_type { get; set; }

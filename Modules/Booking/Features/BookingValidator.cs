@@ -18,13 +18,25 @@ namespace cartint_api.Modules.Booking.Features
                 .NotNull()
                 .WithMessage("Booking guid property is required.");
 
-            RuleFor(x => x.customer_id)
-                .NotNull()
-                .WithMessage("Booking Customer ID is required.");
+            //RuleFor(x => x.customer_id)
+            //    .NotNull()
+            //    .MustAsync(async (entity, value, cancellationToken) =>
+            //    {
+            //        return !await _unitOfWork.Repository<customers>()
+            //            .GetQueryable(cancellationToken)
+            //            .AnyAsync(x => x.guid == value, cancellationToken);
+            //    })
+            //    .WithMessage("Booking Customer ID is required.");
 
-            RuleFor(x => x.employee_id)
-                .NotNull()
-                .WithMessage("Booking Employee ID is required.");
+            //RuleFor(x => x.employee_id)
+            //    .NotNull()
+            //    .MustAsync(async (entity, value, cancellationToken) =>
+            //    {
+            //        return !await _unitOfWork.Repository<employees>()
+            //            .GetQueryable(cancellationToken)
+            //            .AnyAsync(x => x.guid == value, cancellationToken);
+            //    })
+            //    .WithMessage("Booking Employee ID is required.");
 
             RuleFor(x => x.service_date)
                 .NotNull()
@@ -34,29 +46,29 @@ namespace cartint_api.Modules.Booking.Features
                 .NotNull()
                 .WithMessage("Booking Service Time is required.");
 
-            RuleFor(x => x.service_location)
-                 .NotEmpty()
-                 .WithMessage("Booking Service Location is required.");
+            //RuleFor(x => x.service_location)
+            //     .NotEmpty()
+            //     .WithMessage("Booking Service Location is required.");
 
-            RuleFor(x => x.latitude)
-                .NotEmpty()
-                .WithMessage("Booking Latitude is required.");
+            //RuleFor(x => x.latitude)
+            //    .NotEmpty()
+            //    .WithMessage("Booking Latitude is required.");
 
-            RuleFor(x => x.longitude)
-                .NotEmpty()
-                .WithMessage("Booking Longitude is required.");
+            //RuleFor(x => x.longitude)
+            //    .NotEmpty()
+            //    .WithMessage("Booking Longitude is required.");
 
             RuleFor(x => x.total_amount)
                 .NotEmpty()
                 .WithMessage("Booking Total Amount is required.");
 
-            RuleFor(x => x.deposit_amount)
-                .NotEmpty()
-                .WithMessage("Booking Deposit Amount is required.");
+            //RuleFor(x => x.deposit_amount)
+            //    .NotEmpty()
+            //    .WithMessage("Booking Deposit Amount is required.");
 
-            RuleFor(x => x.payment_status_id)
-                .NotNull()
-                .WithMessage("Booking Deposit Amount is required.");
+            //RuleFor(x => x.payment_status_id)
+            //    .NotNull()
+            //    .WithMessage("Booking Deposit Amount is required.");
 
             RuleSet("Create", () =>
             {

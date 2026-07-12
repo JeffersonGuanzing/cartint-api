@@ -20,14 +20,32 @@ namespace cartint_api.Modules.Features
 
             RuleFor(x => x.booking_id)
                 .NotNull()
+                .MustAsync(async (entity, value, cancellationToken) =>
+                {
+                    return !await _unitOfWork.Repository<bookings>()
+                        .GetQueryable(cancellationToken)
+                        .AnyAsync(x => x.guid == value, cancellationToken);
+                })
                 .WithMessage("BookingServices Booking ID property is required.");
 
             RuleFor(x => x.service_id)
                 .NotNull()
+                .MustAsync(async (entity, value, cancellationToken) =>
+                    {
+                        return !await _unitOfWork.Repository<services>()
+                            .GetQueryable(cancellationToken)
+                            .AnyAsync(x => x.guid == value, cancellationToken);
+                    })
                 .WithMessage("BookingServices Service ID property is required.");
 
             RuleFor(x => x.vehicle_type_id)
               .NotNull()
+              .MustAsync(async (entity, value, cancellationToken) =>
+                    {
+                        return !await _unitOfWork.Repository<vehicle_types>()
+                            .GetQueryable(cancellationToken)
+                            .AnyAsync(x => x.guid == value, cancellationToken);
+                    })
               .WithMessage("BookingServices Vehicle Type ID property is required.");
 
             RuleFor(x => x.quantity)

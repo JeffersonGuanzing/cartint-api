@@ -12,6 +12,7 @@ namespace cartint_api.Modules.Booking.Features
                 .ForMember(dest => dest.booking_services, opt => opt.Ignore())
                 .ForMember(dest => dest.customer, opt => opt.Ignore())
                 .ForMember(dest => dest.employee, opt => opt.Ignore())
+                .ForMember(dest => dest.vehicle, opt => opt.Ignore())
                 .ForMember(dest => dest.inventory_usage, opt => opt.Ignore())
                 .ForMember(dest => dest.payment_status, opt => opt.Ignore())
                 .ForMember(dest => dest.payments, opt => opt.Ignore())
