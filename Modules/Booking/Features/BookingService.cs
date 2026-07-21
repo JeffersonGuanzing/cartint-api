@@ -25,6 +25,16 @@ namespace cartint_api.Modules.Booking.Features
             {
                 var data = _mapper.Map<bookings>(input);
                 data.created_at = _clockService.Now;
+
+                var pendingStatus = _unitOfWork.Repository<status>()
+                    .GetQueryable(cancellationToken)
+                    .FirstOrDefault(x => x.status1 == "Pending");
+
+                if (pendingStatus is null)
+                    return _responseBuilder.BuildSuccessResponse(HttpStatusCode.Created, "Status does not exist.", "Status does not exist", data);
+
+                data.status = pendingStatus;
+
                 await _repository.AddAsync(data, cancellationToken);
                 await _unitOfWork.CommitAsync(cancellationToken);
                 return _responseBuilder.BuildSuccessResponse(HttpStatusCode.Created, "Booking Created.", "Booking has been successfully created.", data);

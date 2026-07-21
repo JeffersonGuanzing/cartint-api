@@ -1,6 +1,5 @@
 using cartint_api.Models.Entities;
 using cartint_api.Modules.Booking.Features;
-using HotChocolate.Types;
 
 namespace cartint_api.Modules.GraphQL.Queries;
 
