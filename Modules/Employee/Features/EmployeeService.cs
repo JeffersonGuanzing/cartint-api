@@ -29,6 +29,17 @@ namespace cartint_api.Modules.Employee.Features
                 var data = _mapper.Map<employees>(input);
                 data.created_at = _clockService.Now;
 
+                var existingUser = await _keyCloakFactoryService.GetUser(input.email!);
+
+                if (existingUser is not null)
+                {
+                    return _responseBuilder.BuildErrorResponse
+                        (HttpStatusCode.Conflict,
+                        "Employee Email Already Exists.",
+                        "Employee email already exists",
+                        data);
+                }
+
                 var userId = await _keyCloakFactoryService.CreateUserAsync(
                         input.email!,
                         input.first_name!,
@@ -39,7 +50,7 @@ namespace cartint_api.Modules.Employee.Features
                         null
                     );
 
-                data.guid = Guid.Parse(userId); 
+                data.guid = Guid.Parse(userId);
 
                 await _repository.AddAsync(data, cancellationToken);
                 await _unitOfWork.CommitAsync(cancellationToken);
@@ -47,7 +58,7 @@ namespace cartint_api.Modules.Employee.Features
             }
             catch (Exception ex)
             {
-                return _responseBuilder.BuildErrorResponse(HttpStatusCode.InternalServerError, "Internal Server Error", ex.Message, ex.StackTrace ?? "No Stack Trace", "EmployeeService", null);
+                return _responseBuilder.BuildErrorResponse(HttpStatusCode.InternalServerError, "Internal Server Error", ex.Message, null, "EmployeeService", null);
             }
         }
 
