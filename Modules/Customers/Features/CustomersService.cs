@@ -6,6 +6,7 @@ using cartint_api.Modules.Customers.DTO;
 using cartint_api.Services.Auxillary.Builders;
 using cartint_api.Services.Builders;
 using cartint_api.Services.Intermediary.Keycloack;
+using cartint_api.Services.Intermediary.KeyCloak;
 using HotChocolate.Types;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -19,22 +20,52 @@ namespace cartint_api.Modules.Customers.Features
         IClockService _clockService,
         IMapper _mapper,
         KeycloakTokenReader _keycloakTokenReader,
-        IHttpContextAccessor _accessor
+        IHttpContextAccessor _accessor,
+        KeyCloakFactoryService _keycloakFactoryService
         ) : BaseService<customers>(_unitOfWork, _responseBuilder, _clockService, _mapper, _keycloakTokenReader, _accessor)
     {
+        private readonly KeyCloakFactoryService _keyCloakFactoryService = _keycloakFactoryService;
         public async Task<Response<customers>> CreateAsync(CustomersDTO input, CancellationToken cancellationToken = default)
         {
             try
             {
                 var data = _mapper.Map<customers>(input);
                 data.created_at = _clockService.Now;
+
+                var existingUser = await _keyCloakFactoryService.GetUser(input.email!);
+
+                if (existingUser is not null)
+                {
+                    return _responseBuilder.BuildErrorResponse(
+                        HttpStatusCode.Conflict,
+                        "Customer Email Already Exists.",
+                        "Customer email already exists",
+                        data);
+                }
+
+                var userId = await _keyCloakFactoryService.CreateUserAsync(
+                      input.email!,
+                      input.first_name!,
+                      input.last_name!,
+                      input.email!,
+                      true,
+                      null,
+                      null
+                  );
+
+                data.guid = Guid.Parse(userId);
+
                 await _repository.AddAsync(data, cancellationToken);
                 await _unitOfWork.CommitAsync(cancellationToken);
-                return _responseBuilder.BuildSuccessResponse(HttpStatusCode.Created, "Customers Created.", "Customers has been successfully created.", data);
+                return _responseBuilder.BuildSuccessResponse(
+                    HttpStatusCode.Created,
+                    "Customers Created.",
+                    "Customers has been successfully created.",
+                    data);
             }
             catch (Exception ex)
             {
-                return _responseBuilder.BuildErrorResponse(HttpStatusCode.InternalServerError, "Internal Server Error", ex.Message, ex.StackTrace ?? "No Stack Trace", "CustomersService", null);
+                return _responseBuilder.BuildErrorResponse(HttpStatusCode.InternalServerError, "Internal Server Error", ex.Message, null, "CustomersService", null);
             }
         }
 
