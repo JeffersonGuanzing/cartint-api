@@ -16,7 +16,7 @@ var smtpHost = builder.Configuration["Email-SmtpHost"];
 var smtpPort = int.Parse(builder.Configuration["Email-SmtpPort"]);
 var dbConnectionString = builder.Configuration["ConnectionStrings-CarTintProd"];
 var keyCloakRealmUrl = builder.Configuration["KeyCloak-RealmUrl"];
-
+Console.WriteLine($"KeyCloak-RealmUrl: {keyCloakRealmUrl}");
 builder.Services
     .AddMvcServices()
     .AddDatabaseServices(dbConnectionString, builder.Environment)
