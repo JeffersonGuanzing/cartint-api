@@ -28,7 +28,8 @@ public class KeyCloakFactoryService : IKeyCloakFactoryService
         string email,
         bool enabled = true,
         IEnumerable<string>? requiredActions = null,
-        object? credentials = null)
+        object? credentials = null,
+        string? temporaryPassword = null)
     {
         try
         {
@@ -40,7 +41,8 @@ public class KeyCloakFactoryService : IKeyCloakFactoryService
                 lastName,
                 email,
                 enabled,
-                requiredActions);
+                requiredActions,
+                temporaryPassword);
 
             return userId;
         }

@@ -3,13 +3,9 @@ using cartint_api.Models.Classes.Responses.Core;
 using cartint_api.Models.Entities;
 using cartint_api.Models.Interfaces.Core.Services;
 using cartint_api.Modules.Customers.DTO;
-using cartint_api.Services.Auxillary.Builders;
 using cartint_api.Services.Builders;
 using cartint_api.Services.Intermediary.Keycloack;
-using cartint_api.Services.Intermediary.KeyCloak;
-using HotChocolate.Types;
 using Microsoft.EntityFrameworkCore;
-using System.Linq.Expressions;
 using System.Net;
 
 namespace cartint_api.Modules.Customers.Features
@@ -21,9 +17,11 @@ namespace cartint_api.Modules.Customers.Features
         IMapper _mapper,
         KeycloakTokenReader _keycloakTokenReader,
         IHttpContextAccessor _accessor,
-        KeyCloakFactoryService _keycloakFactoryService
+        KeyCloakFactoryService _keycloakFactoryService,
+        IConfiguration _configuration
         ) : BaseService<customers>(_unitOfWork, _responseBuilder, _clockService, _mapper, _keycloakTokenReader, _accessor)
     {
+        private readonly IConfiguration _Configuration = _configuration;
         private readonly KeyCloakFactoryService _keyCloakFactoryService = _keycloakFactoryService;
         public async Task<Response<customers>> CreateAsync(CustomersDTO input, CancellationToken cancellationToken = default)
         {
@@ -32,8 +30,17 @@ namespace cartint_api.Modules.Customers.Features
                 var data = _mapper.Map<customers>(input);
                 data.created_at = _clockService.Now;
 
-                var existingUser = await _keyCloakFactoryService.GetUser(input.email!);
+                var temporaryPassword = _Configuration["KeyCloak-UserDefaultPassword"];
+                if (temporaryPassword is null)
+                {
+                    return _responseBuilder.BuildErrorResponse(
+                        HttpStatusCode.Conflict,
+                        "The configuration 'KeyCloak-UserDefaultPassword' is missing.",
+                        "The configuration 'KeyCloak-UserDefaultPassword' is missing.",
+                        data);
+                }
 
+                var existingUser = await _keyCloakFactoryService.GetUser(input.email!);
                 if (existingUser is not null)
                 {
                     return _responseBuilder.BuildErrorResponse(
@@ -50,7 +57,8 @@ namespace cartint_api.Modules.Customers.Features
                       input.email!,
                       true,
                       null,
-                      null
+                      null,
+                      temporaryPassword
                   );
 
                 data.guid = Guid.Parse(userId);

@@ -120,7 +120,15 @@ public class KeycloakAdminService : IKeycloakAdminService
         string? temporaryPassword = null)
     {
         var token = await _tokenProvider.GetTokenAsync();
-        var url = $"{_tokenProvider.BaseUrl.TrimEnd('/')}/admin/realms/{_tokenProvider.Realm}/users";
+        var url =
+        $"{_tokenProvider.BaseUrl.TrimEnd('/')}/admin/realms/{_tokenProvider.Realm}/users";
+
+        var actions = requiredActions?.ToList() ?? [];
+
+        if (!actions.Contains("UPDATE_PASSWORD"))
+        {
+            actions.Add("UPDATE_PASSWORD");
+        }
 
         var payload = new KeycloakUserInput
         {
@@ -128,31 +136,22 @@ public class KeycloakAdminService : IKeycloakAdminService
             FirstName = firstName,
             LastName = lastName,
             Email = email,
-            Enabled = enabled
-        };
-
-        var requiredActionsList = requiredActions?.ToList();
-        if (requiredActionsList != null && requiredActionsList.Count > 0)
-        {
-            payload.RequiredActions = requiredActionsList;
-        }
-
-        if (temporaryPassword != null)
-        {
-            payload.Credentials = new List<KeycloakCredentialInput>
-            {
-                new()
+            Enabled = enabled,
+            RequiredActions = actions,
+            Credentials =
+            [
+                new KeycloakCredentialInput
                 {
                     Type = "password",
                     Value = temporaryPassword,
                     Temporary = true
                 }
-            };
-        }
+            ]
+        };
 
         var options = new JsonSerializerOptions
         {
-            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
             PropertyNamingPolicy = null
         };
 
