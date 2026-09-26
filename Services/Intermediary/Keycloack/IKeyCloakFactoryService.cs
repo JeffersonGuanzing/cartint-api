@@ -14,5 +14,6 @@ public interface IKeyCloakFactoryService
         string email,
         bool enabled = true,
         IEnumerable<string>? requiredActions = null,
-        object? credentials = null);
+        object? credentials = null,
+        string? temporaryPassword = null);
 }

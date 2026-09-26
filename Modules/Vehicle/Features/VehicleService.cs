@@ -26,6 +26,20 @@ namespace cartint_api.Modules.Vehicle.Features
         {
             try
             {
+                var isAdmin = _keycloakTokenReader.IsAdmin();
+                var userId = _keycloakTokenReader.GetUserId();
+
+                // Enforce customer ownership: non-admin customers can only create vehicles for themselves
+                if (!isAdmin)
+                {
+                    if (!Guid.TryParse(userId, out var callerCustomerId) || callerCustomerId == Guid.Empty)
+                    {
+                        return _responseBuilder.BuildErrorResponse(HttpStatusCode.Forbidden, "Forbidden.", "Unable to identify customer account.", null);
+                    }
+                    // Override any client-supplied customer_id to prevent spoofing
+                    input = input with { customer_id = callerCustomerId };
+                }
+
                 var data = _mapper.Map<vehicles>(input);
                 data.created_at = _clockService.Now;
                 await _repository.AddAsync(data, cancellationToken);
@@ -47,6 +61,22 @@ namespace cartint_api.Modules.Vehicle.Features
                 {
                     return _responseBuilder.BuildErrorResponse(HttpStatusCode.NotFound, "Not Found.", "Vehicle with GUID " + input.guid + " does not exist.", null);
                 }
+
+                var isAdmin = _keycloakTokenReader.IsAdmin();
+                if (!isAdmin)
+                {
+                    if (!Guid.TryParse(_keycloakTokenReader.GetUserId(), out var callerCustomerId) || data.customer_id != callerCustomerId)
+                    {
+                        return _responseBuilder.BuildErrorResponse(HttpStatusCode.Forbidden, "Forbidden.", "You are not allowed to modify this vehicle.", null);
+                    }
+                    // Prevent ownership hijacking
+                    var originalCustomerId = data.customer_id;
+                    _mapper.Map(input, data);
+                    data.customer_id = originalCustomerId;
+                    await _unitOfWork.SaveChangesAsync(cancellationToken);
+                    return _responseBuilder.BuildSuccessResponse(HttpStatusCode.OK, "Vehicle Updated.", "Vehicle has been successfully updated.", data);
+                }
+
                 _mapper.Map(input, data);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
                 return _responseBuilder.BuildSuccessResponse(HttpStatusCode.OK, "Vehicle Updated.", "Vehicle has been successfully updated.", data);
@@ -66,6 +96,16 @@ namespace cartint_api.Modules.Vehicle.Features
                 {
                     return _responseBuilder.BuildErrorResponse(HttpStatusCode.NotFound, "Not Found.", "Vehicle with GUID " + guid + " does not exist.", null);
                 }
+
+                var isAdmin = _keycloakTokenReader.IsAdmin();
+                if (!isAdmin)
+                {
+                    if (!Guid.TryParse(_keycloakTokenReader.GetUserId(), out var callerCustomerId) || data.customer_id != callerCustomerId)
+                    {
+                        return _responseBuilder.BuildErrorResponse(HttpStatusCode.Forbidden, "Forbidden.", "You are not allowed to delete this vehicle.", null);
+                    }
+                }
+
                 _repository.Delete(data);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
                 return _responseBuilder.BuildSuccessResponse(HttpStatusCode.OK, "Vehicle Deleted.", "Vehicle has been successfully deleted.", data);
@@ -78,7 +118,21 @@ namespace cartint_api.Modules.Vehicle.Features
 
         public IQueryable<vehicles> GetQueryable(CancellationToken cancellationToken)
         {
-            return _repository.GetQueryable(cancellationToken).AsNoTracking();
+            var query = _repository.GetQueryable(cancellationToken).AsNoTracking();
+            var isAdmin = _keycloakTokenReader.IsAdmin();
+            if (!isAdmin)
+            {
+                var userId = _keycloakTokenReader.GetUserId();
+                if (Guid.TryParse(userId, out var customerId) && customerId != Guid.Empty)
+                {
+                    query = query.Where(v => v.customer_id == customerId);
+                }
+                else
+                {
+                    query = query.Where(v => false);
+                }
+            }
+            return query;
         }
     }
 }
